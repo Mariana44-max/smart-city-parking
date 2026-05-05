@@ -1,0 +1,120 @@
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <div class="flex items-center justify-between mb-6">
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">Parqueaderos</h1>
+      <p class="text-slate-500 text-sm">Listado de plazas disponibles en la ciudad</p>
+    </div>
+    <button (click)="openCreate()"
+            class="bg-indigo-600 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-indigo-700">
+      + Nuevo parqueadero
+    </button>
+  </div>
+
+  @if (successMsg(); as msg) {
+    <div class="mb-4 text-sm text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2">{{ msg }}</div>
+  }
+  @if (errorMsg(); as err) {
+    <div class="mb-4 text-sm text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">{{ err }}</div>
+  }
+
+  @if (loading()) {
+    <p class="text-slate-500">Cargando...</p>
+  } @else if (spots().length === 0) {
+    <div class="bg-white rounded-xl border border-slate-200 p-10 text-center">
+      <p class="text-slate-500">No hay parqueaderos registrados todavía.</p>
+    </div>
+  } @else {
+    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      @for (spot of spots(); track spot.id) {
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm hover:shadow-md transition">
+          <div class="flex items-start justify-between mb-3">
+            <div>
+              <p class="text-xs text-slate-500">Plaza #{{ spot.id }}</p>
+              <h3 class="font-semibold text-slate-900">{{ spot.location }}</h3>
+            </div>
+            <span class="text-xs font-semibold px-2 py-1 rounded-full"
+                  [class.bg-emerald-100]="spot.status === 'FREE'"
+                  [class.text-emerald-700]="spot.status === 'FREE'"
+                  [class.bg-rose-100]="spot.status === 'OCCUPIED'"
+                  [class.text-rose-700]="spot.status === 'OCCUPIED'">
+              {{ spot.status === 'FREE' ? 'Libre' : 'Ocupado' }}
+            </span>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button (click)="openReserve(spot)" [disabled]="spot.status === 'OCCUPIED'"
+                    class="text-sm px-3 py-1.5 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed">
+              Reservar
+            </button>
+            <button (click)="openEdit(spot)"
+                    class="text-sm px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">
+              Editar
+            </button>
+            <button (click)="remove(spot)"
+                    class="text-sm px-3 py-1.5 rounded-lg text-rose-600 hover:bg-rose-50">
+              Eliminar
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
+
+@if (showForm()) {
+  <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-4">
+        {{ editingId() ? 'Editar' : 'Nuevo' }} parqueadero
+      </h2>
+      <form [formGroup]="form" (ngSubmit)="save()" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Ubicación</label>
+          <input formControlName="location" type="text"
+                 class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                 placeholder="Mall del Norte - A1" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Estado</label>
+          <select formControlName="status"
+                  class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="FREE">Libre</option>
+            <option value="OCCUPIED">Ocupado</option>
+          </select>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" (click)="closeForm()"
+                  class="px-4 py-2 rounded-lg text-slate-700 hover:bg-slate-100">Cancelar</button>
+          <button type="submit"
+                  class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
+
+@if (reservingSpot(); as spot) {
+  <div class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6">
+      <h2 class="text-lg font-bold text-slate-900">Reservar plaza</h2>
+      <p class="text-sm text-slate-500 mb-4">{{ spot.location }}</p>
+      <form [formGroup]="reservationForm" (ngSubmit)="reserve()" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Inicio</label>
+          <input formControlName="startTime" type="datetime-local"
+                 class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">Fin</label>
+          <input formControlName="endTime" type="datetime-local"
+                 class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" (click)="closeReserve()"
+                  class="px-4 py-2 rounded-lg text-slate-700 hover:bg-slate-100">Cancelar</button>
+          <button type="submit"
+                  class="px-4 py-2 rounded-lg bg-indigo-600 text-white hover:bg-indigo-700">Confirmar reserva</button>
+        </div>
+      </form>
+    </div>
+  </div>
+}
