@@ -62,6 +62,20 @@ Luego:
 El frontend en producción consume `/api/*` y Nginx hace proxy reverso al
 servicio `backend` interno, así que **no hay CORS** ni IPs hardcodeadas.
 
+#### Cuenta admin por defecto
+
+El backend siembra un usuario admin al arrancar (idempotente):
+
+| Email                   | Password   | Rol   |
+| ----------------------- | ---------- | ----- |
+| `admin@smartcity.com`   | `admin123` | ADMIN |
+
+Cámbialo en producción vía `ADMIN_EMAIL` y `ADMIN_PASSWORD` en el `.env`.
+
+> **Si cambias `POSTGRES_PASSWORD` después del primer arranque**, debes
+> recrear el volumen porque Postgres solo lo aplica en la inicialización:
+> `docker compose down && docker volume rm preparcial_smartcity_data && docker compose up -d`
+
 ### Opción B — Desarrollo local (sin Docker para front/back)
 
 ```bash
@@ -81,16 +95,34 @@ npm start                       # http://localhost:4200
 
 En modo dev el frontend usa `environment.ts` con `apiUrl: http://localhost:8080`.
 
+## Roles y autorización
+
+Hay dos roles: **USER** (default al registrarse) y **ADMIN** (sembrado al
+arrancar). El JWT incluye un claim `role` y el frontend lo expone como un
+signal `isAdmin` para mostrar/ocultar acciones de administración.
+
+| Acción                              | USER | ADMIN |
+| ----------------------------------- | :--: | :---: |
+| Registrarse / loguearse             |  ✅  |  ✅   |
+| Listar parqueaderos                 |  ✅  |  ✅   |
+| Crear / editar / borrar parqueadero |  ❌  |  ✅   |
+| Reservar / cancelar reserva         |  ✅  |  ✅   |
+
 ## Endpoints principales (resumen)
 
-| Método | Ruta                       | Auth | Descripción                |
-| ------ | -------------------------- | ---- | -------------------------- |
-| POST   | /auth/register             | ❌    | Crear cuenta               |
-| POST   | /auth/login                | ❌    | Obtener token JWT          |
-| GET    | /parking                   | ✅    | Listar parqueaderos        |
-| POST   | /parking                   | ✅    | Crear parqueadero          |
-| PUT    | /parking/{id}              | ✅    | Editar parqueadero         |
-| DELETE | /parking/{id}              | ✅    | Eliminar parqueadero       |
-| POST   | /reservations              | ✅    | Reservar un parqueadero    |
-| GET    | /reservations/user/{id}    | ✅    | Listar reservas de usuario |
-| DELETE | /reservations/{id}         | ✅    | Cancelar reserva           |
+Las rutas mostradas son **internas** (las que expone Spring). Desde el
+browser, todo va prefijado con `/api/` (Nginx hace el strip al hacer proxy).
+
+| Método | Ruta                       | Auth     | Descripción                |
+| ------ | -------------------------- | -------- | -------------------------- |
+| POST   | /auth/register             | ❌       | Crear cuenta (rol USER)    |
+| POST   | /auth/login                | ❌       | Obtener token JWT          |
+| GET    | /parking                   | USER+    | Listar parqueaderos        |
+| POST   | /parking                   | ADMIN    | Crear parqueadero          |
+| PUT    | /parking/{id}              | ADMIN    | Editar parqueadero         |
+| DELETE | /parking/{id}              | ADMIN    | Eliminar parqueadero       |
+| POST   | /reservations              | USER+    | Reservar un parqueadero    |
+| GET    | /reservations/user/{id}    | USER+    | Listar reservas de usuario |
+| DELETE | /reservations/{id}         | USER+    | Cancelar reserva           |
+
+> `USER+` significa "cualquier usuario autenticado" (USER o ADMIN).
