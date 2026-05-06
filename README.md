@@ -108,6 +108,13 @@ signal `isAdmin` para mostrar/ocultar acciones de administración.
 | Crear / editar / borrar parqueadero |  ❌  |  ✅   |
 | Reservar / cancelar reserva         |  ✅  |  ✅   |
 
+## Despliegue en AWS EC2
+
+Guía paso a paso (instancia, security group, instalación Docker, swap,
+clonar repo, `.env`, levantar stack, troubleshooting):
+
+📘 **[DEPLOYMENT.md](./DEPLOYMENT.md)**
+
 ## Endpoints principales (resumen)
 
 Las rutas mostradas son **internas** (las que expone Spring). Desde el
