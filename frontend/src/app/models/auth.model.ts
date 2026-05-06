@@ -1,3 +1,5 @@
+export type Role = 'USER' | 'ADMIN';
+
 export interface RegisterRequest {
   name: string;
   email: string;
@@ -14,4 +16,5 @@ export interface AuthResponse {
   userId: number;
   name: string;
   email: string;
+  role: Role;
 }

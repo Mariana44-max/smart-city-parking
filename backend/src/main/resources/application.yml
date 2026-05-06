@@ -27,6 +27,11 @@ app:
     secret: ${JWT_SECRET:change-me-this-is-a-dev-only-secret-key-please-override}
     # Token lifetime in milliseconds (default: 24h)
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  # Default admin seeded on startup. Override via env vars in production.
+  admin:
+    email: ${ADMIN_EMAIL:admin@smartcity.com}
+    password: ${ADMIN_PASSWORD:admin123}
+    name: ${ADMIN_NAME:Administrator}
 
 logging:
   level:

@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ParkingService } from '../../services/parking.service';
 import { ReservationService } from '../../services/reservation.service';
+import { AuthService } from '../../services/auth.service';
 import { ParkingSpot } from '../../models/parking.model';
 
 @Component({
@@ -14,7 +15,10 @@ import { ParkingSpot } from '../../models/parking.model';
 export class ParkingList {
   private readonly parkingService = inject(ParkingService);
   private readonly reservationService = inject(ReservationService);
+  private readonly auth = inject(AuthService);
   private readonly fb = inject(FormBuilder);
+
+  readonly isAdmin = this.auth.isAdmin;
 
   readonly spots = signal<ParkingSpot[]>([]);
   readonly loading = signal(false);

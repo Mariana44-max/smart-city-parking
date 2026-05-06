@@ -1,5 +1,6 @@
 package com.smartcity.parking.dto;
 
+import com.smartcity.parking.model.Role;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,4 +15,5 @@ public class AuthResponse {
     private Long userId;
     private String name;
     private String email;
+    private Role role;
 }

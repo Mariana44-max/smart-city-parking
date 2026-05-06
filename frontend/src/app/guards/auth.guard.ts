@@ -23,3 +23,18 @@ export const publicOnlyGuard: CanActivateFn = () => {
   router.navigate(['/parking']);
   return false;
 };
+
+export const adminGuard: CanActivateFn = () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  if (!auth.isAuthenticated()) {
+    router.navigate(['/login']);
+    return false;
+  }
+  if (!auth.isAdmin()) {
+    router.navigate(['/parking']);
+    return false;
+  }
+  return true;
+};

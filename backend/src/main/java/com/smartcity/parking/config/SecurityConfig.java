@@ -4,6 +4,7 @@ import com.smartcity.parking.security.JwtAuthFilter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
@@ -36,6 +37,12 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                     .requestMatchers("/auth/**").permitAll()
                     .requestMatchers("/error").permitAll()
+                    // Anyone authenticated can browse parking spots.
+                    .requestMatchers(HttpMethod.GET, "/parking/**").authenticated()
+                    // Only ADMIN can create / edit / delete parking spots.
+                    .requestMatchers(HttpMethod.POST,   "/parking/**").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.PUT,    "/parking/**").hasRole("ADMIN")
+                    .requestMatchers(HttpMethod.DELETE, "/parking/**").hasRole("ADMIN")
                     .anyRequest().authenticated()
             )
             .sessionManagement(session -> session

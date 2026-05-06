@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { environment } from '../../environments/environment';
@@ -17,6 +17,7 @@ export class AuthService {
   private readonly baseUrl = `${environment.apiUrl}/auth`;
 
   readonly currentUser = signal<AuthResponse | null>(this.loadUser());
+  readonly isAdmin = computed(() => this.currentUser()?.role === 'ADMIN');
 
   register(payload: RegisterRequest): Observable<AuthResponse> {
     return this.http
