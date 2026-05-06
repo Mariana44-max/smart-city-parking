@@ -1,0 +1,12 @@
+node_modules
+dist
+.angular
+.vscode
+.idea
+.git
+.gitignore
+*.log
+npm-debug.log*
+.env
+.env.*
+README.md

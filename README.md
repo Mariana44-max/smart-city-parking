@@ -31,34 +31,55 @@ preparcial/
 │   │   ├── security/    # JWT + filtros
 │   │   ├── config/      # configuraciones
 │   │   └── exception/   # manejo global de errores
+│   ├── Dockerfile       # imagen multistage Maven -> JRE alpine
 │   └── pom.xml
-├── frontend/            # Proyecto Angular (se crea en Paso 9)
-├── docker-compose.yml   # PostgreSQL en Docker
+├── frontend/            # Proyecto Angular 21 + Tailwind
+│   ├── src/
+│   ├── Dockerfile       # imagen multistage Node build -> Nginx
+│   └── nginx.conf       # SPA fallback + reverse proxy /api -> backend
+├── docker-compose.yml   # db + backend + frontend
+├── .env.example         # variables de entorno (copiar a .env)
 └── README.md
 ```
 
-## Cómo levantar el proyecto en local
+## Cómo levantar el proyecto
 
-### 1. Levantar PostgreSQL
+### Opción A — Todo en Docker (recomendado)
+
 ```bash
-docker compose up -d
+cp .env.example .env       # editar valores antes de prod
+docker compose up -d --build
 ```
 
-### 2. Levantar el backend
+Luego:
+
+| Servicio  | URL                       |
+| --------- | ------------------------- |
+| Frontend  | http://localhost          |
+| Backend   | http://localhost:8080     |
+| Postgres  | localhost:5432            |
+
+El frontend en producción consume `/api/*` y Nginx hace proxy reverso al
+servicio `backend` interno, así que **no hay CORS** ni IPs hardcodeadas.
+
+### Opción B — Desarrollo local (sin Docker para front/back)
+
 ```bash
+# 1. Solo la base de datos
+docker compose up -d db
+
+# 2. Backend
 cd backend
-./mvnw spring-boot:run         # Linux / macOS
 .\mvnw.cmd spring-boot:run     # Windows PowerShell
-```
+./mvnw spring-boot:run         # Linux / macOS
 
-El backend corre en `http://localhost:8080`.
-
-### 3. Levantar el frontend (más adelante)
-```bash
+# 3. Frontend (otra terminal)
 cd frontend
 npm install
-npm start
+npm start                       # http://localhost:4200
 ```
+
+En modo dev el frontend usa `environment.ts` con `apiUrl: http://localhost:8080`.
 
 ## Endpoints principales (resumen)
 

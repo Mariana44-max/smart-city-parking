@@ -4,18 +4,52 @@ services:
     container_name: smartcity-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: smartcity
-      POSTGRES_USER: smartcity
-      POSTGRES_PASSWORD: smartcity
+      POSTGRES_DB: ${POSTGRES_DB:-smartcity}
+      POSTGRES_USER: ${POSTGRES_USER:-smartcity}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smartcity}
     ports:
       - "5432:5432"
     volumes:
       - smartcity_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U smartcity -d smartcity"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-smartcity} -d ${POSTGRES_DB:-smartcity}"]
       interval: 5s
       timeout: 5s
       retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: smartcity-backend:latest
+    container_name: smartcity-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-smartcity}
+      DB_USER: ${POSTGRES_USER:-smartcity}
+      DB_PASS: ${POSTGRES_PASSWORD:-smartcity}
+      JWT_SECRET: ${JWT_SECRET:-change-me-this-is-a-dev-only-secret-key-please-override}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-86400000}
+      SERVER_PORT: 8080
+    expose:
+      - "8080"
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: smartcity-frontend:latest
+    container_name: smartcity-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
 
 volumes:
   smartcity_data:
